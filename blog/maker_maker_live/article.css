@@ -1,0 +1,2 @@
+/* Notebook figures are white PNGs: keep them on white in dark mode too. */
+.quarto-figure img { background: #fff; border-radius: 6px; padding: 4px; }
