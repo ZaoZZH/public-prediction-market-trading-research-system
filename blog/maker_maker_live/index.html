@@ -328,6 +328,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Most of it was ordinary adverse selection, not goals.</strong> Goals and red cards explain the 5–30 s loss, not the 0–5 s loss.</li>
 <li><strong>The toxic fills could be seen coming:</strong> our price at the other venue’s far touch (let through by the guard’s one-tick buffer), or a 30 s rise toward our side. Skipping them takes the test to break-even, not to a profit.</li>
 <li><strong>Latency was not the problem.</strong> The losers were sweeps our own book never warned of; a guard without the buffer would have caught 130 of the 137 toxic fills with today’s latency.</li>
+<li><strong>However the data is cut, it loses money or at best breaks even.</strong> By leg, by edge, by match events, by race class and by the best filter we could find, no rule known before the fill turns the test into a profit; the best one only stops the loss.</li>
 </ol>
 </div>
 </section>
@@ -1076,7 +1077,11 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <section id="cancels-by-reason" class="level3">
 <h3 class="anchored" data-anchor-id="cancels-by-reason">Cancels by reason</h3>
-<p>Almost every cancel worked (at most 4 % of any kind failed, except where our level had just been hit). The question is whether a cancelled order would have filled at all. For each successful cancel we look for the first trade in the next 30 s that would have filled it, a taker at our price or past it, and mark that would-be fill out from its own time. Prints at our price count as fills, which ignores the queue, so these are upper bounds.</p>
+<p>Almost every cancel worked (at most 4 % of any kind failed, except where our level had just been hit). The question is whether a cancelled order would have filled at all. For each successful cancel we look for the first trade in the next 30 s that would have filled it, and mark that would-be fill out from its own time. Where we stood in the queue decides which trade that is, so there are two bounds:</p>
+<ul>
+<li><strong>front of the queue:</strong> any taker print at our price or past it fills us;</li>
+<li><strong>back of the queue:</strong> only a print past our price does, when the mid has already moved beyond us. Fewer fills, much worse ones.</li>
+</ul>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><a href="assets/reasons.png" class="lightbox" data-gallery="quarto-lightbox-gallery-15" title="Successful cancels by reason: would a taker have filled them, and what would it have cost."><img src="assets/reasons.png" class="img-fluid figure-img" alt="Successful cancels by reason: would a taker have filled them, and what would it have cost."></a></p>
@@ -1096,74 +1101,82 @@ ul.task-list li input[type="checkbox"] {
 <tr class="header">
 <th>Reason</th>
 <th>Decisions</th>
-<th>Would fill in 30 s</th>
-<th>Would-be fill, 5 s c / ct</th>
-<th>Expected, 5 s c / ct</th>
-<th>Expected, $</th>
+<th>Would fill in 30 s, front / back</th>
+<th>Would-be fill 5 s c / ct, front / back</th>
+<th>Expected 5 s $, front</th>
+<th>Expected 5 s $, back</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>touch: left alone at our level</td>
 <td>1,032</td>
-<td>20 %</td>
-<td>−0.60</td>
-<td>−0.12</td>
+<td>20 % / 16 %</td>
+<td>−0.60 / −1.09</td>
 <td>−16.7</td>
+<td>−23.6</td>
 </tr>
 <tr class="even">
 <td>touch: outbid</td>
 <td>928</td>
-<td>24 %</td>
-<td>+0.29</td>
-<td>+0.07</td>
+<td>24 % / 15 %</td>
+<td>+0.29 / −0.28</td>
 <td>+8.4</td>
+<td>−5.2</td>
 </tr>
 <tr class="odd">
 <td>touch: our level hit (remainder)</td>
 <td>305</td>
-<td>15 %</td>
-<td>−1.27</td>
-<td>−0.19</td>
+<td>15 % / 12 %</td>
+<td>−1.27 / −1.76</td>
 <td>−3.6</td>
+<td>−3.8</td>
 </tr>
 <tr class="even">
 <td>cap and size cuts</td>
 <td>214</td>
-<td>47 %</td>
-<td>−0.41</td>
-<td>−0.20</td>
+<td>47 % / 22 %</td>
+<td>−0.41 / −1.91</td>
 <td>−4.5</td>
+<td>−8.7</td>
 </tr>
 <tr class="odd">
 <td><code>k_no</code> fee rule</td>
 <td>213</td>
-<td>68 %</td>
-<td>+0.11</td>
-<td>+0.07</td>
+<td>68 % / 29 %</td>
+<td>+0.11 / −1.00</td>
 <td>+1.9</td>
+<td>−8.3</td>
 </tr>
 <tr class="even">
 <td>inventory</td>
 <td>178</td>
-<td>73 %</td>
-<td>−0.05</td>
-<td>−0.03</td>
+<td>73 % / 30 %</td>
+<td>−0.05 / −1.16</td>
 <td>−0.8</td>
+<td>−7.4</td>
 </tr>
 <tr class="odd">
 <td>the guard</td>
 <td>104</td>
-<td>30 %</td>
-<td>−1.76</td>
-<td>−0.43</td>
+<td>30 % / 15 %</td>
+<td>−1.76 / −4.49</td>
 <td>−5.7</td>
+<td>−8.0</td>
+</tr>
+<tr class="even">
+<td><strong>all, with book cancels</strong></td>
+<td><strong>3,047</strong></td>
+<td></td>
+<td></td>
+<td><strong>−21.4</strong></td>
+<td><strong>−65.9</strong></td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>Most cancelled orders would not have filled anyway;</strong> together the cancels avoided at most about $21 at 5 s.</li>
-<li><strong>The largest part is stepping back when everyone else left our price level</strong> (−$16.7): an emptying level is a warning. Following an outbid cost a little (+$8.4).</li>
+<li><strong>Most cancelled orders would not have filled anyway, but together the cancels avoided $21 to $66 at 5 s,</strong> depending on where we stood in the queue. They already do real work.</li>
+<li><strong>The largest part is stepping back when everyone else left our price level</strong> (−$17 to −$24): an emptying level is a warning. Following an outbid is the one case the queue decides: +$8.4 at the front, −$5.2 at the back.</li>
 </ul>
 </section>
 <section id="what-a-guard-without-the-buffer-would-need" class="level3">
@@ -1212,7 +1225,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Use Kalshi’s last second for Polymarket quotes;</strong> not the reverse.</li>
 <li><strong>Not latency first.</strong></li>
 </ul>
-<p>Caveats: eight fixtures, 584 fills, in-sample; the would-be fills of cancelled orders ignore the queue, and removing fills does not say what the freed inventory would have done.</p>
+<p>Caveats: eight fixtures, 584 fills, in-sample; the would-be fills of cancelled orders are bounded by two queue assumptions, and removing fills does not say what the freed inventory would have done.</p>
 
 
 </section>
