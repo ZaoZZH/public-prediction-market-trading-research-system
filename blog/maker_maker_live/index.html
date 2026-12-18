@@ -73,9 +73,9 @@ ul.task-list li input[type="checkbox"] {
 <link rel="stylesheet" href="article.css">
 <meta property="og:title" content="maker/maker with real money – Zehao (Gerald) Zhou · Prediction Market Research">
 <meta property="og:description" content="Analysis of a real-money test of maker/maker, a three-order cross-venue market maker for soccer team-win markets on Kalshi and Polymarket: a markout ladder per fill, the features that predict toxic fills, and the cancel–fill race.">
-<meta property="og:image" content="assets/ladder.png">
+<meta property="og:image" content="assets/sizes.png">
 <meta property="og:site_name" content="Zehao (Gerald) Zhou · Prediction Market Research">
-<meta property="og:image:alt" content="The markout ladder over the eight fixtures.">
+<meta property="og:image:alt" content="Our orders and fills by leg. Nearly every fill takes all we had left at the price.">
 <link rel="stylesheet" href="../../navigation.css">
 <script src="../../navigation.js"></script>
 </head>
@@ -318,23 +318,22 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p><a href="../maker_maker_system/index.html">Building the maker/maker trading system</a> described a market maker that rests three orders per team-win outcome on Kalshi and Polymarket, built to test a replay that had made money at the back of every queue. This article reads what happened when it traded real money. The method and every number come from one notebook over the strategy’s own recording: its decisions, orders, fills and every book message near each fill, plus the public trade tapes and match events.</p>
+<p><a href="../maker_maker_system/index.html">Building the maker/maker trading system</a> described a market maker that rests three orders per team-win outcome on Kalshi and Polymarket. This article reads what happened when it traded real money, from the strategy’s own recording plus the public trade tapes and match events.</p>
 <section id="summary" class="level2">
 <h2 class="anchored" data-anchor-id="summary">Summary</h2>
 <div class="summary-list">
 <ol type="1">
-<li><strong>The test lost $27.0 on 7,343 contracts, −0.37c per contract,</strong> over eight fixtures. A ninth made +$39 through a bug and a lucky draw, and is reported apart (section 1).</li>
-<li><strong>The money went in the first five seconds after each fill.</strong> Fills start +0.21c ahead of the mid and are −0.16c behind five seconds later. Inventory held beyond 30 s and fees are not the story (section 2).</li>
-<li><strong>Most of that loss is ordinary adverse selection, not goals.</strong> Fills just before a goal, red card or VAR check explain the 5–30 s loss, but three quarters of the 0–5 s loss is on fills far from any event (section 3).</li>
-<li><strong>One feature known before the fill separates bad fills from good ones:</strong> how far our price sat inside the other venue’s far touch. A quarter of the contracts were filled at that touch, lost −0.54c in five seconds and carried half the 30 s loss (section 4).</li>
-<li><strong>The strategy’s own guard let those fills through.</strong> Its one-tick buffer allows quoting at the other venue’s touch, and that state usually lasted for seconds (section 4).</li>
-<li><strong>Latency was not the problem.</strong> Fills that came while a cancel was in flight made money; the losers were sweeps our own book never warned of. A guard without the buffer would have beaten 130 of the 137 toxic fills with the latency we already have (section 5).</li>
+<li><strong>The test lost $27.0 on 7,343 contracts (−0.37c per contract)</strong> over eight fixtures.</li>
+<li><strong>The money went in the first five seconds after each fill,</strong> not in inventory or fees.</li>
+<li><strong>Most of it was ordinary adverse selection, not goals.</strong></li>
+<li><strong>The toxic fills could be seen coming:</strong> our price at the other venue’s far touch (let through by the guard’s one-tick buffer), or a 30 s rise toward our side. Skipping them takes the test to break-even, not to a profit.</li>
+<li><strong>Latency was not the problem.</strong> The losers were sweeps our own book never warned of; a guard without the buffer would have caught 130 of the 137 toxic fills with today’s latency.</li>
 </ol>
 </div>
 </section>
 <section id="the-test" class="level2">
 <h2 class="anchored" data-anchor-id="the-test">1. The test</h2>
-<p>The strategy, per team-win outcome (home and away), rests three post-only orders:</p>
+<p>Per team-win outcome the strategy rests three post-only orders, sized around L = 10 contracts and skewed by the net position q:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -356,24 +355,22 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td><code>pm_no</code></td>
-<td>Polymarket NO bid, i.e.&nbsp;a YES ask</td>
+<td>Polymarket NO bid (a YES ask)</td>
 <td>Polymarket best ask</td>
 </tr>
 <tr class="odd">
 <td><code>k_no</code></td>
-<td>Kalshi NO bid, i.e.&nbsp;a YES ask</td>
-<td>Kalshi best ask, only if it clears the Kalshi maker fee against the Polymarket bid</td>
+<td>Kalshi NO bid (a YES ask)</td>
+<td>Kalshi best ask, if it clears the Kalshi fee</td>
 </tr>
 </tbody>
 </table>
-<p>Sizes are L − q for the YES leg and L + q for the NO legs, with L = 10 contracts and q the net YES position on the outcome across both venues. A cross-venue <strong>guard</strong> pulls a Polymarket order when its price gets within a <code>buffer</code> of the Kalshi touch on the other side.</p>
-<p>Nine fixtures traded between 9 October and 5 December 2026, on six code versions:</p>
+<p>A <strong>guard</strong> pulls a Polymarket order when the Kalshi touch on the other side gets within <code>buffer</code> of it.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th>Fixture</th>
 <th>Score</th>
-<th>Quoted (min)</th>
 <th>Fills</th>
 <th>Contracts</th>
 <th>P&amp;L</th>
@@ -383,7 +380,6 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>Chelsea – Bournemouth</td>
 <td>5–1</td>
-<td>0–70</td>
 <td>30</td>
 <td>408</td>
 <td>−$5.47</td>
@@ -391,7 +387,6 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>Real Madrid – Villarreal</td>
 <td>1–0</td>
-<td>0–95</td>
 <td>29</td>
 <td>421</td>
 <td>−$0.61</td>
@@ -399,7 +394,6 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>Como – Roma</td>
 <td>0–0</td>
-<td>0–78</td>
 <td>64</td>
 <td>731</td>
 <td>−$0.53</td>
@@ -407,7 +401,6 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>Liverpool – Man City</td>
 <td>0–3</td>
-<td>45–86</td>
 <td>131</td>
 <td>1,561</td>
 <td>−$6.59</td>
@@ -415,7 +408,6 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>Cagliari – Juventus</td>
 <td>1–1</td>
-<td>24–99</td>
 <td>127</td>
 <td>1,452</td>
 <td>−$4.92</td>
@@ -423,7 +415,6 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>Atalanta – Venezia</td>
 <td>3–1</td>
-<td>0–92</td>
 <td>82</td>
 <td>881</td>
 <td>−$0.12</td>
@@ -431,7 +422,6 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>Coventry – Newcastle</td>
 <td>4–1</td>
-<td>0–28</td>
 <td>90</td>
 <td>1,414</td>
 <td>−$4.22</td>
@@ -439,14 +429,12 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>Rayo Vallecano – Levante</td>
 <td>2–1</td>
-<td>28–104</td>
 <td>31</td>
 <td>475</td>
 <td>−$4.50</td>
 </tr>
 <tr class="odd">
 <td><strong>Eight fixtures</strong></td>
-<td></td>
 <td></td>
 <td><strong>584</strong></td>
 <td><strong>7,343</strong></td>
@@ -455,383 +443,176 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>Dortmund – Werder Bremen</td>
 <td>2–2</td>
-<td>0–94</td>
 <td>76</td>
 <td>1,110</td>
 <td>+$39.13</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Dortmund–Bremen is reported apart.</strong> Its run lost track of live Kalshi orders and re-posted them every 30 s, so fills on orders the strategy no longer knew about drove the home position to q = −110, eleven times the limit. The match ended 2–2, so the short YES on both team wins paid: +$34.4 of its +$39.1 is that position held to settlement. Its first five seconds after each fill look like everyone else’s (−$1.3). Counting it would turn a −$27 test into a +$12 one on luck.</p>
-<section id="clocks" class="level3">
-<h3 class="anchored" data-anchor-id="clocks">Clocks</h3>
-<p>Each fill needs one time, <code>t_match</code>, when it happened at the venue:</p>
+<p>Dortmund–Bremen is left out: a bug lost track of live Kalshi orders and drove the position to eleven times the limit, which a 2–2 draw happened to pay. Intervals below are 90 % bootstraps over the eight fixtures.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="assets/sizes.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Our orders and fills by leg. Nearly every fill takes all we had left at the price."><img src="assets/sizes.png" class="img-fluid figure-img" alt="Our orders and fills by leg. Nearly every fill takes all we had left at the price."></a></p>
+<figcaption>Our orders and fills by leg. Nearly every fill takes all we had left at the price.</figcaption>
+</figure>
+</div>
 <ul>
-<li><strong>Kalshi</strong> fills carry the match time to the millisecond. They reach the strategy 21 ms later.</li>
-<li><strong>Polymarket</strong> fills carry a whole-second <code>match_time</code> that is <strong>1 to 2 s early</strong>: our size leaves the public book between 1 and 2 s after it in 97.7 % of fills, evenly spread. That is the pattern of a fixed 1 s delay before a marketable order can match on sports markets, followed by truncation to the second. A Polymarket fill is therefore dated by the book message that removed our size from our price level.</li>
+<li><strong>A fill nearly always takes all we had left</strong> (82–92 % of fills): fill size is our order size, not the taker’s.</li>
 </ul>
-<p>The strategy runs in Ashburn, Virginia, next to the Kalshi engine; the Polymarket engine runs in Stockholm. Book messages reach the strategy 20 ms (Kalshi) and 74 ms (Polymarket) after their venue timestamp. A place or cancel is acknowledged in 56–58 ms on Kalshi and 210–215 ms on Polymarket, about half of which is the Atlantic crossing to the engine and back.</p>
-</section>
-<section id="statistics" class="level3">
-<h3 class="anchored" data-anchor-id="statistics">Statistics</h3>
-<p>All intervals are 90 % <strong>fixture bootstraps</strong>: the eight fixtures resampled with replacement. Fills in one match share its state, its goals and overlapping windows, so resampling single fills would make intervals far too narrow. With eight clusters an interval is coarse; a sign that holds across it is meaningful, its exact bounds are not.</p>
-</section>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="assets/clock.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Polymarket fills: from the whole-second match_time to our size leaving the book."><img src="assets/clock.png" class="img-fluid figure-img" alt="Polymarket fills: from the whole-second match_time to our size leaving the book."></a></p>
+<figcaption>Polymarket fills: from the whole-second match_time to our size leaving the book.</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Polymarket’s <code>match_time</code> is 1–2 s early</strong> (a 1 s matching delay, then truncation to the second), so a Polymarket fill is dated by the book message that removed our size. Kalshi fills carry the millisecond.</li>
+</ul>
 </section>
 <section id="where-the-money-went" class="level2">
 <h2 class="anchored" data-anchor-id="where-the-money-went">2. Where the money went</h2>
-<p>Write a fill as a sign <code>s</code> (+1 buys YES, −1 buys NO), <code>v</code> contracts and its YES-equivalent price <code>p</code>, settling at <code>Y</code>. A reference mid <code>m</code>, the fill venue’s own, sampled at fixed times after <code>t_match</code>, splits its settlement P&amp;L exactly:</p>
-<pre><code>s·v·(Y − p) − fee  =  s·v·(m₀ − p)       instant: the first book that shows our fill
-                    + s·v·(m₅ − m₀)      first 5 s
-                    + s·v·(m₃₀ − m₅)     5 to 30 s
-                    + s·v·(Y − m₃₀)      hold: everything after 30 s, through settlement
-                    − fee</code></pre>
-<p>Summed over fills, the first three terms are the P&amp;L of positions younger than 30 s and the hold term that of the older position, so the ladder answers “fills or inventory” directly.</p>
+<p>Each fill’s settlement P&amp;L splits exactly into an instant edge against the first book that shows it, the first 5 s, 5–30 s, the hold after 30 s, and fees.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/ladder.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="The markout ladder over the eight fixtures."><img src="assets/ladder.png" class="img-fluid figure-img" alt="The markout ladder over the eight fixtures."></a></p>
+<p><a href="assets/ladder.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="The markout ladder over the eight fixtures."><img src="assets/ladder.png" class="img-fluid figure-img" alt="The markout ladder over the eight fixtures."></a></p>
 <figcaption>The markout ladder over the eight fixtures.</figcaption>
 </figure>
 </div>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Term</th>
-<th>$</th>
-<th>c / contract</th>
-<th>90 % interval, c / contract</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>instant</td>
-<td>+15.0</td>
-<td>+0.21</td>
-<td>+0.14 to +0.26</td>
-</tr>
-<tr class="even">
-<td>0–5 s</td>
-<td>−26.9</td>
-<td>−0.37</td>
-<td>−0.47 to −0.22</td>
-</tr>
-<tr class="odd">
-<td>5–30 s</td>
-<td>−4.2</td>
-<td>−0.06</td>
-<td>−0.12 to 0.00</td>
-</tr>
-<tr class="even">
-<td>hold &gt; 30 s</td>
-<td>−3.2</td>
-<td>−0.04</td>
-<td>−0.22 to +0.06</td>
-</tr>
-<tr class="odd">
-<td>fees</td>
-<td>−7.6</td>
-<td>−0.10</td>
-<td></td>
-</tr>
-<tr class="even">
-<td><strong>P&amp;L</strong></td>
-<td><strong>−27.0</strong></td>
-<td><strong>−0.37</strong></td>
-<td>−0.54 to −0.23</td>
-</tr>
-</tbody>
-</table>
 <ul>
-<li><strong>Fills start ahead and give it back twice over within five seconds.</strong> That one step is the whole loss, and it is negative in seven of the eight fixtures.</li>
-<li><strong>The hold is noise around zero.</strong> It runs from −$4.3 (Chelsea, a goal sweep) to +$2.2 per fixture.</li>
-<li><strong>Fees are not the story.</strong> Without them the eight fixtures still lose $19.3.</li>
-</ul>
-<section id="by-leg" class="level3">
-<h3 class="anchored" data-anchor-id="by-leg">By leg</h3>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="assets/markout_curve.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Markout from our price by leg, against the own venue (solid) and the other venue (dashed)."><img src="assets/markout_curve.png" class="img-fluid figure-img" alt="Markout from our price by leg, against the own venue (solid) and the other venue (dashed)."></a></p>
-<figcaption>Markout from our price by leg, against the own venue (solid) and the other venue (dashed).</figcaption>
-</figure>
-</div>
-<ul>
-<li><strong>Both Polymarket legs lose their edge within a second</strong> and keep falling: −0.33c (<code>pm_yes</code>) and −0.86c (<code>pm_no</code>) at 30 s. Net of fees at 30 s, they lost $12.0 and $12.1.</li>
-<li><strong><code>k_no</code> starts at +0.28c, dips and recovers to +0.35c at 30 s.</strong> After its 0.33c fee it breaks even.</li>
-<li><strong>About half the Polymarket fills empty our price level,</strong> against 28 % on Kalshi. A cleared level starts the fill below zero, and on Polymarket the mid does not come back: the sweep moves the price for good. On Kalshi a sweep partly reverts, which is where <code>k_no</code>’s recovery comes from.</li>
+<li><strong>Fills start +$15 ahead and give back −$26.9 in five seconds</strong> (−0.37c per contract, interval −0.47c to −0.22c). The hold (−$3.2) is noise and fees (−$7.6) are not the story.</li>
 </ul>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/cleared.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Fills that cleared our level against fills that left size, by leg."><img src="assets/cleared.png" class="img-fluid figure-img" alt="Fills that cleared our level against fills that left size, by leg."></a></p>
-<figcaption>Fills that cleared our level against fills that left size, by leg.</figcaption>
+<p><a href="assets/markout_curve.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Markout from our price by leg, against our venue (solid) and the other venue (dashed)."><img src="assets/markout_curve.png" class="img-fluid figure-img" alt="Markout from our price by leg, against our venue (solid) and the other venue (dashed)."></a></p>
+<figcaption>Markout from our price by leg, against our venue (solid) and the other venue (dashed).</figcaption>
 </figure>
 </div>
-</section>
+<ul>
+<li><strong>Both Polymarket legs lose their edge within a second;</strong> <code>k_no</code> dips and recovers, breaking even after its fee.</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="assets/legs.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="The ladder by leg to 30 s, in dollars (top) and cents per contract (bottom)."><img src="assets/legs.png" class="img-fluid figure-img" alt="The ladder by leg to 30 s, in dollars (top) and cents per contract (bottom)."></a></p>
+<figcaption>The ladder by leg to 30 s, in dollars (top) and cents per contract (bottom).</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>The Polymarket legs carry the loss:</strong> −$12.0 (<code>pm_yes</code>) and −$12.1 (<code>pm_no</code>) by 30 s, while <code>k_no</code> made +$0.4.</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="assets/cleared.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Fills that cleared our price level against fills that left size, by leg."><img src="assets/cleared.png" class="img-fluid figure-img" alt="Fills that cleared our price level against fills that left size, by leg."></a></p>
+<figcaption>Fills that cleared our price level against fills that left size, by leg.</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>About half the Polymarket fills empty our level, and the price does not come back.</strong> On Kalshi a sweep partly reverts, which is where <code>k_no</code>’s recovery comes from.</li>
+</ul>
 </section>
 <section id="goals-red-cards-and-busy-matches" class="level2">
 <h2 class="anchored" data-anchor-id="goals-red-cards-and-busy-matches">3. Goals, red cards and busy matches</h2>
-<p>A price jump does not say what happened, so the match events come from public sources: ESPN’s key events for goals and red cards, and Sportradar’s play-by-play (served by Kalshi) for VAR checks. Both time events by the game clock, which is a few seconds off. The market does better: for goals and red cards, the event time used here is when the Kalshi price that moved most went halfway to its new level, read from the public tape to the millisecond. It comes a median <strong>4.6 s before</strong> ESPN’s wall-clock time.</p>
+<p>Goals and red cards are timed by the market: when the Kalshi price that moved most went halfway to its new level, a median 4.6 s before ESPN’s clock.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/events.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Markout steps by the distance from the fill to the nearest goal, red card or VAR check."><img src="assets/events.png" class="img-fluid figure-img" alt="Markout steps by the distance from the fill to the nearest goal, red card or VAR check."></a></p>
+<p><a href="assets/events.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Markout steps by the distance from the fill to the nearest goal, red card or VAR check."><img src="assets/events.png" class="img-fluid figure-img" alt="Markout steps by the distance from the fill to the nearest goal, red card or VAR check."></a></p>
 <figcaption>Markout steps by the distance from the fill to the nearest goal, red card or VAR check.</figcaption>
 </figure>
 </div>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Fills</th>
-<th>Count</th>
-<th>0–5 s c / contract</th>
-<th>5–30 s c / contract</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>an event 0–30 s after the fill</td>
-<td>24</td>
-<td>−1.94</td>
-<td>−1.87</td>
-</tr>
-<tr class="even">
-<td>an event 0–60 s before the fill</td>
-<td>55</td>
-<td>−0.19</td>
-<td>+0.06</td>
-</tr>
-<tr class="odd">
-<td>neither</td>
-<td>505</td>
-<td>−0.31</td>
-<td>+0.02</td>
-</tr>
-</tbody>
-</table>
 <ul>
-<li><strong>Events explain the 5–30 s loss, not the 0–5 s loss.</strong> The 24 fills just before an event lost $5.9 in 5–30 s, more than the whole 5–30 s step (−$4.2).</li>
-<li><strong>Three quarters of the 0–5 s loss is on fills far from any event:</strong> −$19.6, −0.31c per contract.</li>
-<li><strong>Busier matches do not lose more in the first five seconds.</strong> The market traded 3,900 to 64,700 contracts a minute while we quoted, and the rank correlation with the 0–5 s markout is +0.12 over eight fixtures. We were 0.01 % to 0.24 % of the volume.</li>
+<li><strong>Events explain the 5–30 s loss, not the 0–5 s loss.</strong> Three quarters of the 0–5 s loss is on fills with no event within 30 s after or 60 s before.</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="assets/activity.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Per fixture: market activity against the markout."><img src="assets/activity.png" class="img-fluid figure-img" alt="Per fixture: market activity against the markout."></a></p>
+<figcaption>Per fixture: market activity against the markout.</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Busier matches do not lose more in the first five seconds</strong> (rank correlation +0.12 across a 16-fold range of activity).</li>
 </ul>
 </section>
 <section id="which-fills-could-have-been-seen-coming" class="level2">
 <h2 class="anchored" data-anchor-id="which-fills-could-have-been-seen-coming">4. Which fills could have been seen coming</h2>
-<p>The question is what was known <strong>just before</strong> each fill, 1 ms before <code>t_match</code>, that separates the fills that lost from the rest. The outcomes are the 5 s and 30 s markouts from our price, before fees. The method is a single-feature screen: for each feature, its rank correlation with the markout (the information coefficient, IC) and the markout of fills grouped by it.</p>
-<p>The candidates:</p>
-<ul>
-<li><strong><code>edge</code>:</strong> cents between our price and the other venue’s far touch, its ask when we bought YES and its bid when we bought NO. At 0 a taker could have traded at our price on the other venue too.</li>
-<li><strong>Recent moves</strong> of our venue’s mid and the other venue’s, toward our side (<code>own_mom</code>, <code>other_mom</code>).</li>
-<li><strong>Public taker flow</strong> on the outcome, signed in the direction of the taker who then hit us (<code>k_flow</code>, <code>pm_flow</code>), and <strong>volume</strong> (<code>k_vol</code>, <code>pm_vol</code>).</li>
-<li>Our venue’s spread, time since the last event, our order’s age and the price level.</li>
-</ul>
-<p>Moves, flows and volumes are measured over 0.5, 1, 5, 10, 30 and 60 s windows.</p>
+<p>For each feature known 1 ms before the fill, its rank correlation with the markout (IC) and the markout of fills grouped by it. <code>edge</code> is how far our price sat inside the other venue’s far touch; at 0 a taker could have traded at our price there too. Moves, flows and volumes use windows of 0.5 to 60 s.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/ic.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="IC by feature and window. A star marks an interval that excludes zero."><img src="assets/ic.png" class="img-fluid figure-img" alt="IC by feature and window. A star marks an interval that excludes zero."></a></p>
-<figcaption>IC by feature and window. A star marks an interval that excludes zero.</figcaption>
+<p><a href="assets/ic.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="IC by feature and window, 5 s and 30 s markouts. A star marks an interval that excludes zero."><img src="assets/ic.png" class="img-fluid figure-img" alt="IC by feature and window, 5 s and 30 s markouts. A star marks an interval that excludes zero."></a></p>
+<figcaption>IC by feature and window, 5 s and 30 s markouts. A star marks an interval that excludes zero.</figcaption>
 </figure>
 </div>
 <ul>
-<li><strong><code>edge</code> is the strongest:</strong> IC +0.30 at 5 s (interval +0.21 to +0.40), +0.19 at 30 s.</li>
-<li><strong>The other venue’s last second carries information, and only the last second</strong> (<code>other_mom</code> at 1 s: +0.20). That is a move our venue has not followed yet, which is what <code>edge</code> also measures.</li>
-<li><strong>Moves on our own venue reverse.</strong> <code>own_mom</code> turns negative from 5 s windows on, −0.22 at 30 s: fills after the mid had moved toward our side lost when it came back. Taker flow says the same from the other side: buying into selling did well.</li>
-<li><strong>Volume says nothing at any window</strong>, nor do spread, time since an event, order age or price level.</li>
-<li>36 windowed cells on 584 fills are a screen, not a test: a pattern along a row matters, a single starred cell does not.</li>
+<li><strong><code>edge</code> is the strongest predictor</strong> (IC +0.30 at 5 s). The other venue’s last second helps; our own venue’s moves reverse; volume says nothing.</li>
 </ul>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/groups.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Markout by feature group: low or against / middle or zero / high or with. Each cell shows c per contract and the number of fills."><img src="assets/groups.png" class="img-fluid figure-img" alt="Markout by feature group: low or against / middle or zero / high or with. Each cell shows c per contract and the number of fills."></a></p>
-<figcaption>Markout by feature group: low or against / middle or zero / high or with. Each cell shows c per contract and the number of fills.</figcaption>
+<p><a href="assets/groups.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Markout by feature group, with the number of fills."><img src="assets/groups.png" class="img-fluid figure-img" alt="Markout by feature group, with the number of fills."></a></p>
+<figcaption>Markout by feature group, with the number of fills.</figcaption>
 </figure>
 </div>
-<section id="our-price-against-the-other-venue" class="level3">
-<h3 class="anchored" data-anchor-id="our-price-against-the-other-venue">Our price against the other venue</h3>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Leg</th>
-<th><code>edge</code></th>
-<th>Fills</th>
-<th>Share of the leg</th>
-<th>5 s c / ct</th>
-<th>30 s c / ct</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>all</td>
-<td>≤ 0</td>
-<td>137</td>
-<td>25 %</td>
-<td>−0.54</td>
-<td>−0.64</td>
-</tr>
-<tr class="even">
-<td>all</td>
-<td>0 to 1</td>
-<td>313</td>
-<td>53 %</td>
-<td>−0.16</td>
-<td>−0.27</td>
-</tr>
-<tr class="odd">
-<td>all</td>
-<td>&gt; 1</td>
-<td>134</td>
-<td>22 %</td>
-<td>+0.26</td>
-<td>+0.38</td>
-</tr>
-<tr class="even">
-<td><code>pm_yes</code></td>
-<td>≤ 0</td>
-<td>99</td>
-<td>36 %</td>
-<td>−0.58</td>
-<td>−0.54</td>
-</tr>
-<tr class="odd">
-<td><code>pm_no</code></td>
-<td>≤ 0</td>
-<td>33</td>
-<td>31 %</td>
-<td>−0.49</td>
-<td>−1.23</td>
-</tr>
-<tr class="even">
-<td><code>k_no</code></td>
-<td>&gt; 1</td>
-<td>59</td>
-<td>32 %</td>
-<td>+0.41</td>
-<td>+1.29</td>
-</tr>
-</tbody>
-</table>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/edge_by_leg.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Markout by edge group for each leg (top), and per fixture against match activity (bottom)."><img src="assets/edge_by_leg.png" class="img-fluid figure-img" alt="Markout by edge group for each leg (top), and per fixture against match activity (bottom)."></a></p>
+<p><a href="assets/edge_by_leg.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="Markout by edge group for each leg (top), and per fixture against match activity (bottom)."><img src="assets/edge_by_leg.png" class="img-fluid figure-img" alt="Markout by edge group for each leg (top), and per fixture against match activity (bottom)."></a></p>
 <figcaption>Markout by edge group for each leg (top), and per fixture against match activity (bottom).</figcaption>
 </figure>
 </div>
 <ul>
-<li><strong>A quarter of the contracts were filled at the other venue’s far touch, and they lost the most:</strong> −0.54c at 5 s (interval −0.67c to −0.33c), with an instant edge of zero. Only fills more than a cent inside made money.</li>
-<li><strong>It is the Polymarket legs.</strong> <code>k_no</code> almost never quotes at <code>edge ≤ 0</code>, because its fee rule needs room against the Polymarket bid. Its profit is the third of its contracts quoted more than a cent inside.</li>
-<li><strong><code>pm_no</code> loses after five seconds whatever its edge</strong> (−0.75c at 30 s even one cent inside).</li>
-<li><strong>It holds per fixture:</strong> worse in 7 of 8 at 5 s and 6 of 8 at 30 s, with no link to how busy the match was.</li>
+<li><strong>Fills at <code>edge ≤ 0</code> lost −0.54c in five seconds,</strong> a quarter of the contracts, in 7 of 8 fixtures. Only fills more than a cent inside made money.</li>
+<li><strong>The guard let them through.</strong> Its <code>buffer</code> = 1 allows <code>edge = 0</code>, and that state usually lasted seconds (median 8.4 s before the fill). Skipping those fills removes −$11.9 of the −$23.7 lost by 30 s.</li>
 </ul>
-<p><strong>Why we were quoting there.</strong> The guard keeps a Polymarket order while <code>edge ≥ 1 − buffer</code> cents, and seven fixtures ran with <code>buffer</code> = 1, which lets <code>edge = 0</code> through. This was the rule, not a race: only 30 of the 137 fills came within a second of the other venue reaching our price; the median came 8.4 s after. Not taking those fills would have removed <strong>−$11.9 of the −$23.7</strong> lost by 30 s (interval −$23.9 to −$2.2). That is an in-sample count over fills that happened: a pulled quote frees inventory for other fills whose markout is unknown.</p>
-</section>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="assets/venue_mom.png" class="lightbox" data-gallery="quarto-lightbox-gallery-12" title="The same moves named by the venue that moved, for PM fills (top) and Kalshi fills (bottom)."><img src="assets/venue_mom.png" class="img-fluid figure-img" alt="The same moves named by the venue that moved, for PM fills (top) and Kalshi fills (bottom)."></a></p>
+<figcaption>The same moves named by the venue that moved, for PM fills (top) and Kalshi fills (bottom).</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Kalshi leads PM, not the other way round:</strong> Kalshi’s last second predicts PM fills (IC +0.24); PM’s last second says nothing about Kalshi fills.</li>
+<li><strong>The 30 s reversal is market-wide:</strong> a rise toward our side on either venue goes with a worse fill.</li>
+</ul>
+<p>What if we had not taken the fills flagged by three conditions: <strong>A</strong> <code>edge ≤ 0</code>, <strong>B</strong> our venue rose toward us over 30 s, <strong>C</strong> the other venue moved against us in the last second? Choosing the windows and sides again without each held-out fixture picks the same rule in all eight folds.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="assets/filters.png" class="lightbox" data-gallery="quarto-lightbox-gallery-13" title="Net 30 s markout of the fills kept after removing each set of flagged fills."><img src="assets/filters.png" class="img-fluid figure-img" alt="Net 30 s markout of the fills kept after removing each set of flagged fills."></a></p>
+<figcaption>Net 30 s markout of the fills kept after removing each set of flagged fills.</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>B carries almost all of it:</strong> its 244 fills (42 % of contracts) lost −$23.0; <code>edge ≤ 0</code> mostly overlaps it.</li>
+<li><strong>All three together take the test to break-even (+$1.8), not to a profit,</strong> and they remove half the volume.</li>
+</ul>
 </section>
 <section id="the-cancelfill-race" class="level2">
 <h2 class="anchored" data-anchor-id="the-cancelfill-race">5. The cancel–fill race</h2>
-<p>A fill can come while the strategy is already pulling the order. Those fills are what lower latency would save. Each fill is classified by the strategy’s decisions on its order, on the execution clock, against <code>t_match</code>:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Race</th>
-<th>Fills</th>
-<th>Contracts</th>
-<th>5 s c / ct</th>
-<th>Net 30 s</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>a cancel or amend was in flight</td>
-<td>27</td>
-<td>4 %</td>
-<td>+0.57</td>
-<td>+$1.7</td>
-</tr>
-<tr class="even">
-<td>nothing pending; decided after the fill</td>
-<td>199</td>
-<td>38 %</td>
-<td>−0.59</td>
-<td>−$20.6</td>
-</tr>
-<tr class="odd">
-<td>nothing pending; touch stayed</td>
-<td>358</td>
-<td>58 %</td>
-<td>+0.06</td>
-<td>−$4.8</td>
-</tr>
-</tbody>
-</table>
+<p>Each fill is classed by what the strategy was doing on that order when it came.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="assets/race.png" class="lightbox" data-gallery="quarto-lightbox-gallery-14" title="Net 30 s markout of fills by race class and leg."><img src="assets/race.png" class="img-fluid figure-img" alt="Net 30 s markout of fills by race class and leg."></a></p>
+<figcaption>Net 30 s markout of fills by race class and leg.</figcaption>
+</figure>
+</div>
 <ul>
-<li><strong>Lost races are rare and did not lose money.</strong></li>
-<li><strong>The loss is in sweeps.</strong> For 199 fills nothing was pending, and the strategy’s first decision on the order came at the feed lag after the fill (21 ms on Kalshi, 75 ms on Polymarket), almost always because the fill’s own book update had moved the touch. No cancel latency helps against a book that gives no warning. Half of <code>pm_yes</code>’s contracts and 43 % of <code>pm_no</code>’s were swept this way, only 14 % of <code>k_no</code>’s, and those made money by 30 s.</li>
+<li><strong>Fills that beat a cancel in flight made money (+$1.7).</strong> The loss is in <strong>sweeps</strong> (−$20.6): nothing was pending, and the strategy only reacted at the feed lag after the fill, to the fill’s own book update.</li>
 </ul>
-<section id="cancels-by-reason" class="level3">
-<h3 class="anchored" data-anchor-id="cancels-by-reason">Cancels by reason</h3>
-<p>The strategy decided 3,043 cancels, amends and size cuts in the eight fixtures. For each, a proxy for what the cancel avoided is the markout the order would have had if filled at the decision, from its own price. It is only a proxy: a cancelled order fills only if a taker comes.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Reason</th>
-<th>Decisions</th>
-<th>Triggered by the other venue</th>
-<th>Proxy, 5 s c / ct</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>our venue’s touch moved</td>
-<td>2,262</td>
-<td>6–19 %</td>
-<td>+1.1 to +1.3</td>
-</tr>
-<tr class="even">
-<td><code>k_no</code> fee rule (<code>no_edge</code>)</td>
-<td>213</td>
-<td>62 %</td>
-<td>+1.10</td>
-</tr>
-<tr class="odd">
-<td>inventory and size cuts</td>
-<td>384</td>
-<td>28–75 %</td>
-<td>+0.2 to +0.4</td>
-</tr>
-<tr class="even">
-<td>the guard</td>
-<td>104</td>
-<td>28 %</td>
-<td>−0.43</td>
-</tr>
-</tbody>
-</table>
+<p>For cancels that worked, the question is whether the order would have filled at all. We look for the first trade in the next 30 s that would have filled it (a taker at our price or past it) and mark that would-be fill out.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="assets/reasons.png" class="lightbox" data-gallery="quarto-lightbox-gallery-15" title="Successful cancels by reason: would a taker have filled them, and what would it have cost."><img src="assets/reasons.png" class="img-fluid figure-img" alt="Successful cancels by reason: would a taker have filled them, and what would it have cost."></a></p>
+<figcaption>Successful cancels by reason: would a taker have filled them, and what would it have cost.</figcaption>
+</figure>
+</div>
 <ul>
-<li><strong>Most cancels are housekeeping.</strong> The touch had moved away, so the order would only have filled had the price come back.</li>
-<li><strong>The guard is the only rule whose cancels look protective:</strong> −0.43c at 5 s, and −1.10c when the other venue moved last. The information is on the other venue, as in section 4.</li>
+<li><strong>Most cancelled orders would not have filled, and together the cancels avoided at most about $21 at 5 s.</strong> The largest part (−$16.7) is stepping back when everyone else left our price level.</li>
 </ul>
-</section>
-<section id="what-a-guard-without-the-buffer-would-need" class="level3">
-<h3 class="anchored" data-anchor-id="what-a-guard-without-the-buffer-would-need">What a guard without the buffer would need</h3>
-<p>A cancel takes effect about <strong>26 ms</strong> after the decision on Kalshi and <strong>100 ms</strong> on Polymarket, half of that the hop from Virginia to Stockholm. A guard with <code>buffer</code> = 0 must see the other venue’s book and cancel before the next taker: 121 ms for a Polymarket order, 100 ms for a Kalshi one. <strong>130 of the 137 fills at <code>edge ≤ 0</code> came after the book had sat there longer than that.</strong> They are the −$11.5 the change could have avoided with today’s latency; only 7 fills (−$0.3) would need a faster path. Moving the Polymarket engine next to the strategy is not where the money is.</p>
-</section>
+<p>A guard with <code>buffer</code> = 0 needs about 121 ms (Polymarket orders) or 100 ms (Kalshi) from the other venue’s move to a cancel in effect. <strong>130 of the 137 fills at <code>edge ≤ 0</code> came later than that</strong>: −$11.5 avoidable with today’s latency.</p>
 </section>
 <section id="what-changes" class="level2">
 <h2 class="anchored" data-anchor-id="what-changes">6. What changes</h2>
 <ul>
-<li><strong>Set the guard buffer to 0 at least.</strong> A one-tick buffer looked harmless, and it is where a quarter of the volume and half of the 30 s loss came from.</li>
-<li><strong>Watch <code>pm_no</code>.</strong> It loses after five seconds at every edge, and its unswept fills lose too.</li>
-<li><strong><code>k_no</code> earns where it quotes well inside the Polymarket book;</strong> the fee rule already keeps it away from the touch.</li>
-<li><strong>Not latency first.</strong> Races lost in flight made money; the swept fills gave no signal our own book could have acted on.</li>
+<li><strong>Set the guard buffer to 0 at least.</strong></li>
+<li><strong>Watch <code>pm_no</code>,</strong> the worst leg per contract.</li>
+<li><strong>Not latency first:</strong> moving the Polymarket engine next to the strategy is not where the money is.</li>
 </ul>
-<p>Caveats: eight fixtures, 584 fills, in-sample. The proxy for cancelled orders is a proxy, and removing fills from the record does not say what the freed inventory would have done. The next test is the measurement.</p>
+<p>Caveats: eight fixtures, 584 fills, in-sample; the would-be fills of cancelled orders ignore the queue.</p>
 
 
 </section>
