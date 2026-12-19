@@ -54,5 +54,12 @@
     "title": "maker/maker with real money",
     "section": "6. What changes",
     "text": "6. What changes\n\nSet the guard buffer to 0 at least, and test a pause after a 30 s rise toward our side.\nWatch pm_no, the worst leg per contract at every edge.\nUse Kalshi’s last second for Polymarket quotes; not the reverse.\nNot latency first.\n\nCaveats: eight fixtures, 584 fills, in-sample; the would-be fills of cancelled orders are bounded by two queue assumptions, and removing fills does not say what the freed inventory would have done."
+  },
+  {
+    "objectID": "index.html#follow-up-three-more-fixtures-on-18-december-2026",
+    "href": "index.html#follow-up-three-more-fixtures-on-18-december-2026",
+    "title": "maker/maker with real money",
+    "section": "7. Follow-up: three more fixtures on 18 December 2026",
+    "text": "7. Follow-up: three more fixtures on 18 December 2026\nI ran Polymarket YES and Kalshi NO with a zero-tick guard buffer and a five-contract limit per outcome. These 68 fills (555.09 contracts) are separate from the original eight fixtures. I used the same exchange clocks and marked each fill against its own venue’s mid.\nThe first five seconds cost $1.970. The initial $1.210 edge and a $0.843 recovery from seconds 5 to 30 left just $0.084 before fees. After fees I was down $0.635 at 30 seconds. Holding through settlement cost another $1.082, bringing the loss to $1.717.\n\n\n\nFirst 30 seconds. Polymarket earned $0.135 after fees and Kalshi lost $0.770.\n\n\n\n\n\nThrough settlement. The venues take opposite sides, so their large settlement gains and losses mostly offset. Each column has its own scale.\n\n\nThe only profitable game was losing at 30 seconds. Frosinone–Lazio went from −$0.664 across the fills at 30 seconds to +$0.238 at settlement. After the last fill I was still long 0.81 Lazio contracts. That exposure paid off as Lazio scored. In Lecce the same risk cut the other way. When Inter scored first, I was long five Lecce contracts and short five Inter contracts. Both positions lost on the same goal.\n\n\n\nCumulative P&L after fees and fills on the same UTC axis. Each venue uses its last valid mid, so even hedged positions fluctuate when the two mids diverge.\n\n\nScore lines mark the first recorded update. VAR windows are approximate, based on match reports for 17′–19′ and 80′ in Frosinone, and 83′ in Lecce.\nThe next risk check is how much a single goal can cost across both team-win books."
   }
 ]

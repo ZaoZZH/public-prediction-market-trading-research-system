@@ -269,6 +269,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#which-fills-could-have-been-seen-coming" id="toc-which-fills-could-have-been-seen-coming" class="nav-link" data-scroll-target="#which-fills-could-have-been-seen-coming">4. Which fills could have been seen coming</a></li>
   <li><a href="#the-cancelfill-race" id="toc-the-cancelfill-race" class="nav-link" data-scroll-target="#the-cancelfill-race">5. The cancel–fill race</a></li>
   <li><a href="#what-changes" id="toc-what-changes" class="nav-link" data-scroll-target="#what-changes">6. What changes</a></li>
+  <li><a href="#follow-up-three-more-fixtures-on-18-december-2026" id="toc-follow-up-three-more-fixtures-on-18-december-2026" class="nav-link" data-scroll-target="#follow-up-three-more-fixtures-on-18-december-2026">7. Follow-up: three more fixtures on 18 December 2026</a></li>
   </ul>
 </nav>
 </nav>
@@ -1227,6 +1228,32 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Not latency first.</strong></li>
 </ul>
 <p>Caveats: eight fixtures, 584 fills, in-sample; the would-be fills of cancelled orders are bounded by two queue assumptions, and removing fills does not say what the freed inventory would have done.</p>
+</section>
+<section id="follow-up-three-more-fixtures-on-18-december-2026" class="level2">
+<h2 class="anchored" data-anchor-id="follow-up-three-more-fixtures-on-18-december-2026">7. Follow-up: three more fixtures on 18 December 2026</h2>
+<p>I ran <strong>Polymarket YES and Kalshi NO</strong> with a zero-tick guard buffer and a five-contract limit per outcome. These 68 fills (555.09 contracts) are separate from the original eight fixtures. I used the same exchange clocks and marked each fill against its own venue’s mid.</p>
+<p><strong>The first five seconds cost $1.970.</strong> The initial $1.210 edge and a $0.843 recovery from seconds 5 to 30 left just $0.084 before fees. After fees I was down <strong>$0.635 at 30 seconds</strong>. Holding through settlement cost another <strong>$1.082</strong>, bringing the loss to <strong>$1.717</strong>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="assets/dec18-short.png" class="lightbox" data-gallery="quarto-lightbox-gallery-16" title="First 30 seconds. Polymarket earned $0.135 after fees and Kalshi lost $0.770."><img src="assets/dec18-short.png" class="img-fluid figure-img" alt="First 30 seconds. Polymarket earned $0.135 after fees and Kalshi lost $0.770."></a></p>
+<figcaption>First 30 seconds. Polymarket earned $0.135 after fees and Kalshi lost $0.770.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="assets/dec18-ladder.png" class="lightbox" data-gallery="quarto-lightbox-gallery-17" title="Through settlement. The venues take opposite sides, so their large settlement gains and losses mostly offset. Each column has its own scale."><img src="assets/dec18-ladder.png" class="img-fluid figure-img" alt="Through settlement. The venues take opposite sides, so their large settlement gains and losses mostly offset. Each column has its own scale."></a></p>
+<figcaption>Through settlement. The venues take opposite sides, so their large settlement gains and losses mostly offset. Each column has its own scale.</figcaption>
+</figure>
+</div>
+<p><strong>The only profitable game was losing at 30 seconds.</strong> Frosinone–Lazio went from −$0.664 across the fills at 30 seconds to +$0.238 at settlement. After the last fill I was still long 0.81 Lazio contracts. That exposure paid off as Lazio scored. In Lecce the same risk cut the other way. When Inter scored first, I was long five Lecce contracts and short five Inter contracts. Both positions lost on the same goal.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="assets/dec18-timeline.png" class="lightbox" data-gallery="quarto-lightbox-gallery-18" title="Cumulative P&amp;L after fees and fills on the same UTC axis. Each venue uses its last valid mid, so even hedged positions fluctuate when the two mids diverge."><img src="assets/dec18-timeline.png" class="img-fluid figure-img" alt="Cumulative P&amp;L after fees and fills on the same UTC axis. Each venue uses its last valid mid, so even hedged positions fluctuate when the two mids diverge."></a></p>
+<figcaption>Cumulative P&amp;L after fees and fills on the same UTC axis. Each venue uses its last valid mid, so even hedged positions fluctuate when the two mids diverge.</figcaption>
+</figure>
+</div>
+<p>Score lines mark the first recorded update. VAR windows are approximate, based on match reports for <a href="https://sport.sky.it/calcio/serie-a/partite/2026/giornata-16/frosinone-lazio/video-highlights">17′–19′</a> and <a href="https://www.lalaziosiamonoi.it/in-evidenza/moviola-frosinone-lazio-sozza-257523">80′</a> in Frosinone, and <a href="https://www.lastampa.it/sport/2026/12/18/news/l_inter_dilaga_a_lecce_e_tiene_il_passo_della_lazio-15832099/">83′</a> in Lecce.</p>
+<p>The next risk check is how much a single goal can cost across <strong>both</strong> team-win books.</p>
 
 
 </section>
