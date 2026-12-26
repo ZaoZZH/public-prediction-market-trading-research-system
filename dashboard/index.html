@@ -1,23 +1,96 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Live Dashboard · Gerald</title>
-  <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="../navigation.css">
-  <script src="../navigation.js"></script>
-</head>
-<body>
-  <main>
-    <a class="back" href="../index.html">← Home</a>
-    <h1>Live Dashboard</h1>
-    <p>In progress</p>
-    <ul>
-      <li>Real-time dashboard</li>
-      <li>Infrastructure performance</li>
-      <li>Strategy &amp; P&amp;L</li>
-    </ul>
-  </main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Live trading tests on Polymarket and Kalshi and the replays of the same settings." />
+    <title>Trading Results · Gerald</title>
+    <!-- Reads results.json and matches/<event>.json, written by `python -m evaluation`. -->
+    <style>
+      :root {
+        color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        background: #0d1117; color: #e6edf3;
+        --ink-2: #9aa4af; --line: #21262d; --gain: #2fb880; --loss: #f07a7b;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; }
+      header { padding: 12px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid #30363d; }
+      section { padding: 14px 20px; border-bottom: 1px solid #30363d; }
+      h1 { margin: 0; font-size: 19px; font-weight: 650; }
+      h2 { margin: 0 0 4px; font-size: 15px; font-weight: 650; }
+      h3 { margin: 0 0 6px; font-size: 13px; font-weight: 650; }
+      p, dl { margin: 0 0 10px; color: var(--ink-2); font-size: 12px; line-height: 1.5; max-width: 190ch; }
+      dt { color: #e6edf3; font-weight: 600; } dd { margin: 0 0 4px; }
+      a { color: #58a6ff; text-decoration: none; font-size: 13px; }
+      summary { cursor: pointer; color: var(--ink-2); font-size: 12px; margin-bottom: 8px; }
+      select, button { min-height: 28px; border: 1px solid #3d444d; border-radius: 6px; background: #161b22; color: #e6edf3; font: inherit; font-size: 12px; padding: 0 9px; }
+      button { cursor: pointer; } button:hover { background: #21262d; } button[aria-pressed="true"] { background: #14304d; border-color: #2370cd; }
+      :focus-visible { outline: 2px solid #58a6ff; outline-offset: -2px; }
+      .grow { flex: 1; } .muted { color: var(--ink-2); } .small { font-size: 12px; } .up { color: var(--gain); } .down { color: var(--loss); }
+      .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0 0 8px; } .bar h2, .bar h3 { margin: 0 8px 0 0; }
+      .scroll { overflow: auto; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border-bottom: 1px solid var(--line); padding: 5px 12px 5px 0; text-align: left; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      th { color: var(--ink-2); font-weight: 600; vertical-align: bottom; background: #0d1117; }
+      th.n, td.n { text-align: right; } th.gap, td.gap { padding-left: 22px; }
+      th.sort { cursor: pointer; } th.sort:hover { color: #e6edf3; }
+      td.wrap { white-space: normal; min-width: 230px; line-height: 1.4; }
+      tfoot td { border-bottom: 0; font-weight: 600; }
+      .pick { cursor: pointer; }
+      tbody.pick tr:not(:last-child) td:not([rowspan]) { border-bottom: 0; }
+      tbody.pick:hover td, tr.pick:hover td { background: #131a22; }
+      tbody.pick[aria-current="true"] td, tr.pick[aria-current="true"] td { background: #18222d; }
+      .mode { display: inline-block; border: 1px solid #3d444d; border-radius: 10px; padding: 1px 8px; font-size: 11px; }
+      .mode.live { background: #14304d; border-color: #2370cd; }
+      .ci { display: flex; align-items: center; gap: 10px; } .ci svg { flex: none; }
+      .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; margin: 6px 0 12px; }
+      .tile { background: #161b22; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+      .tile .label, .tile .sub { color: var(--ink-2); font-size: 11px; line-height: 1.3; } .tile .value { font-size: 17px; font-weight: 600; margin: 1px 0; }
+      .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+      .chart { height: 220px; }
+      .runs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); column-gap: 32px; }
+      /* Heading, tiles and charts of the runs line up. */
+      .runs > div { display: grid; grid-row: span 3; grid-template: subgrid / minmax(0, 1fr); align-items: start; margin-bottom: 12px; }
+      #matches { max-height: 480px; } #matches th, #fills th { position: sticky; top: 0; z-index: 1; }
+      .match { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; }
+      #fills { max-height: 780px; }
+      @media (max-width: 1300px) { .match { grid-template-columns: minmax(0, 1fr); } #fills { max-height: 420px; } }
+      .tip { font-size: 12px; font-variant-numeric: tabular-nums; } .tip td { border: 0; padding: 1px 10px 1px 0; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="../index.html">← Home</a>
+      <h1>Trading Results</h1>
+      <div class="grow"></div>
+      <label class="small muted">Mode <select id="mode"><option value="">all</option></select></label>
+      <span class="small muted" id="generated"></span>
+    </header>
+    <section>
+      <h2>By strategy and settings</h2>
+      <p id="intro">All P&amp;L is after fees. Averages are over matches with a fill; the interval takes one match as one observation.
+        Settled P&amp;L uses the final result and is noisy; P&amp;L shortly after the fill resolves with fewer matches.
+        Replay is simulated on past books, so it covers other matches than live, and it is somewhat kinder. Since December 26 home and away share one cash cap in it and it stops after the loss limit, as live does. Select settings for details.</p>
+      <div class="scroll"><table id="table"></table></div>
+    </section>
+    <section id="detail" hidden></section>
+    <section>
+      <div class="bar"><h2>Live matches</h2>
+        <button id="all" aria-pressed="true">All settings</button><button id="mine" aria-pressed="false">Selected settings</button>
+        <span class="small muted">Click a header to sort<span id="hint" hidden>, a match for its timeline</span>.</span> <a id="pivot" href="fills.html" hidden>All fills as a pivot table →</a></div>
+      <div class="scroll" id="matches"></div>
+      <details style="margin-top: 10px">
+        <summary>What the columns mean</summary>
+        <dl>
+          <dt>At fill, 5 s, 30 s</dt><dd>P&amp;L in $ after fees with every fill marked that long after it, at the mid of the venue that filled us.</dd>
+          <dt>Settled = pairs + leftover − fees</dt><dd>YES and NO on one outcome pay $1 together whatever happens: a pair. What is not paired at the end rides on the result.
+            Do not read the pairs alone as the edge: a position that moved against us tends to be the one that stays left over.</dd>
+          <dt>Not counted</dt><dd>A system fault spoiled the match. It is listed, but in no total and no average.</dd>
+        </dl>
+      </details>
+    </section>
+    <section id="match" hidden></section>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js" integrity="sha384-C2iskrW/uPW46KzOjrvJIQo4YkV8lkD+QS0CrDN18IIPIpT/g2USu8bTP3nvmIAD" crossorigin="anonymous"></script>
+    <script src="results.js"></script>
+  </body>
 </html>

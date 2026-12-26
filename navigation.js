@@ -17,7 +17,7 @@
     drawer.id = 'site-menu';
     drawer.className = 'site-drawer';
     drawer.setAttribute('aria-labelledby', 'menu-title');
-    drawer.innerHTML = `<div class="drawer-heading"><span id="menu-title">Explore</span><button class="menu-close" aria-label="Close menu">×</button></div><nav class="drawer-links" aria-label="Main navigation"><a href="${href('index.html')}">Home</a><a href="${href('blog/index.html')}">Research Blog</a><a href="${href('dashboard/index.html')}">Live Dashboard</a><a href="${href('about/index.html')}">About Me</a></nav><div class="drawer-theme"><button class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode"><span>Dark mode</span><i aria-hidden="true"></i></button></div>`;
+    drawer.innerHTML = `<div class="drawer-heading"><span id="menu-title">Explore</span><button class="menu-close" aria-label="Close menu">×</button></div><nav class="drawer-links" aria-label="Main navigation"><a href="${href('index.html')}">Home</a><a href="${href('blog/index.html')}">Research Blog</a><a href="${href('dashboard/index.html')}">Trading Results</a><a href="${href('about/index.html')}">About Me</a></nav><div class="drawer-theme"><button class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode"><span>Dark mode</span><i aria-hidden="true"></i></button></div>`;
     const toc = document.querySelector('#TOC > ul');
     if (toc) {
       const section = document.createElement('nav');
