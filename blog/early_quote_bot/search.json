@@ -1,0 +1,44 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "The 500/250 bot in Kalshi’s early soccer markets",
+    "section": "",
+    "text": "← Zehao (Gerald) Zhou · Home\nA week before a Championship match, the order books on Kalshi already look like this:\n500 contracts at the best price, 250 more two cents behind, on both sides of all three outcomes. Each outcome is 14c wide. The three asks add up to 47 + 41 + 33 = 121c and the three bids to 33 + 27 + 19 = 79c, for a set that pays exactly 100. The three mids add up to exactly 100.\nThe same shape comes back match after match, so one system is probably behind it. Kalshi does not publish who owns a quote: “the bot” here means quotes with this fingerprint, not an identified firm. Everything below comes from public data."
+  },
+  {
+    "objectID": "index.html#it-is-punctual-and-it-quotes-a-set",
+    "href": "index.html#it-is-punctual-and-it-quotes-a-set",
+    "title": "The 500/250 bot in Kalshi’s early soccer markets",
+    "section": "It is punctual, and it quotes a set",
+    "text": "It is punctual, and it quotes a set\n\nThe first full quote comes 17–19 minutes after a market opens, on all three outcomes within a median 0.1 s of each other (45 matches with full order books).\nThe first three mids of a match add up to exactly 100 in 26 of 40 matches, and to 98.5–101 in all of them.\nIt rarely changes its mind: 88 of 126 outcomes kept one mid for as long as the full-width quote was visible.\n\nA search through Kalshi’s roughly 140,000 open markets found the pair on both sides of 109 outcomes. All but one were soccer match results. The exception was a silver market, so a few of the others may be coincidence too.\n\n\n\nOpen outcomes with the 500/250 pair on both sides, one scan on December 25."
+  },
+  {
+    "objectID": "index.html#its-fair-price-looks-like-betting-odds",
+    "href": "index.html#its-fair-price-looks-like-betting-odds",
+    "title": "The 500/250 bot in Kalshi’s early soccer markets",
+    "section": "Its fair price looks like betting odds",
+    "text": "Its fair price looks like betting odds\nA quote that is symmetric around a price tells you that price. I compared the bot’s mids with two outside sources.\n\n\n\n\n\n\n\n\n\nCompared with\nWhen\nOutcomes\nTypical distance\n\n\n\n\nSmarkets (betting exchange)\nsame moment\n11\nmedian 0.5c; 8 of 11 within 1c\n\n\nNine columns of bookmaker odds, margin removed\nodds collected 1–8 days after the quote\nup to 231\nmean 2.5c, no bias on average\n\n\n\nWhole-cent mids that add up to 100 are also what rounded odds look like once the bookmaker’s margin is removed. The exact source stays open: no bookmaker stood out, the bookmaker odds are days younger than the quotes, and Smarkets’ own spread was mostly 8–18c, so its mid is weak evidence."
+  },
+  {
+    "objectID": "index.html#its-spread-is-not-a-variance-forecast",
+    "href": "index.html#its-spread-is-not-a-variance-forecast",
+    "title": "The 500/250 bot in Kalshi’s early soccer markets",
+    "section": "Its spread is not a variance forecast",
+    "text": "Its spread is not a variance forecast\nIf the bot quotes 14c wide, maybe that says how unsure it is. Then leagues whose prices move more should be quoted wider, and so should outcomes near 50c, which move more than longshots.\n\n\n\nHow far prices moved from the bot’s first full-width mid to kickoff (standard deviation).\n\n\nNeither holds. The Premier League has the narrowest quote (9c) and moves as much as the Championship (14c). Saudi Arabia moves the most and gets 11c. Within the 14c leagues, moves grow from 3.4c to 5.4c with the price while the width stays at 14c. The width looks like one setting per league."
+  },
+  {
+    "objectID": "index.html#the-2-ms-jump",
+    "href": "index.html#the-2-ms-jump",
+    "title": "The 500/250 bot in Kalshi’s early soccer markets",
+    "section": "The 2 ms jump",
+    "text": "The 2 ms jump\nWhen a better price appears in front of the 500, a new 500 often shows up one cent in front of that. Whether it does depends almost entirely on the size of the better quote.\n\n\n\nShare of better quotes overtaken by a new 500 within 60 s, by size.\n\n\nThe median delay is 2 ms by the exchange’s own clock. One reading is a very fast reaction with a trigger near 75 contracts. The other is that the 100-lot and the 500 belong to the same system, which sends both as one package: nearly all of those better quotes are bids of the same size on the same few matches. Public data carries no account ids, so it cannot separate the two."
+  },
+  {
+    "objectID": "index.html#what-stays-open",
+    "href": "index.html#what-stays-open",
+    "title": "The 500/250 bot in Kalshi’s early soccer markets",
+    "section": "What stays open",
+    "text": "What stays open\nWho runs it, which odds it reads, and whether the 2 ms jump is a reaction at all. The samples are small and cover at most two months of one season, and the bot’s settings can change at any time."
+  }
+]
