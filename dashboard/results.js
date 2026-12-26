@@ -272,7 +272,7 @@ async function show(e, jump = true) {
   const box = $("match"), answer = await fetch(`matches/${open}.json`, { cache: "no-cache" }).catch(() => null);
   if (open !== e.event_id) return; // another one was picked meanwhile
   clear("match");
-  $("pivot").hidden = $("hint").hidden = !answer?.ok; // the public site has no matches/
+  $("pivot").hidden = $("hint").hidden = !answer?.ok;
   box.hidden = !answer?.ok && !jump;
   if (!answer?.ok) { box.replaceChildren(el("h2", {}, e.name), el("p", {}, "The timeline and the fills of this match are not published.")); return; }
   const m = await answer.json(), n = m.points, x = Array.from({ length: n }, (_, i) => m.first + i * m.step);
